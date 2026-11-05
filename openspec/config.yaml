@@ -1,0 +1,49 @@
+schema: spec-driven
+
+# Project context: facts needed for artifact creation that cannot be
+# inferred from the code.
+context: |
+  Project: desintegrator — an Android app that turns a photo of a
+  receipt into an editable digital shopping list. Recognition is done by
+  an external vision LLM: Kimi API (OpenAI-compatible, base URL
+  https://api.moonshot.ai/v1), kimi model family. Future scope:
+  recognizing handwritten and printed paper lists.
+
+  Stack: Kotlin; Jetpack Compose + Navigation Compose; Clean Architecture
+  (domain / data / presentation) + MVVM; Hilt; Room (SQLite);
+  Retrofit + OkHttp + kotlinx.serialization; image picking via the system
+  Photo Picker with compression before upload; tests — JUnit,
+  kotlinx-coroutines-test, Turbine, Robolectric and Compose UI Test when
+  needed.
+
+  Locked decisions:
+  - Primary flow is picking a receipt photo from the gallery, not camera.
+  - Receipt contents come from the LLM in JSON Mode; raw model output is
+    never shown to the user.
+  - A manual edit screen is always mandatory, even on perfect recognition.
+  - Online only; no offline mode in the MVP.
+
+# Per-artifact rules.
+rules:
+  proposal:
+    - Write the proposal in Russian
+  specs:
+    - Write specs in Russian
+  design:
+    - Write the design in Russian
+    - Place external dependencies (LLM, DB, files) only behind interfaces in the domain layer
+  tasks:
+    - Write tasks in Russian
+    - Shape tasks so each one ends with green tests
+
+# Per-operation guidance.
+operations:
+  apply:
+    guidance:
+      - "Follow TDD: failing test first, then minimal implementation, then refactor"
+      - Substitute external dependencies with fakes behind domain-layer interfaces in tests
+      - Write code and identifiers in English; user-facing texts and documentation in Russian
+      - One commit cycle = one completed task from tasks.md with green tests
+  archive:
+    guidance:
+      - Before archiving, verify all tasks in tasks.md are checked off
