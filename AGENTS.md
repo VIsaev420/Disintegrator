@@ -2,12 +2,33 @@
 
 Guidelines for agents working in this repository.
 
-## Project
+## Project overview
 
-`desintegrator` — an Android app that turns a photo of a receipt into an editable digital shopping list. Recognition is done by an external vision LLM (Kimi API).
+`desintegrator` — an Android app that turns a photo of a receipt into an editable digital shopping list. Recognition is done by an external vision LLM — the Kimi API (OpenAI-compatible, base URL `https://api.moonshot.ai/v1`). Future direction: recognizing handwritten and printed paper lists.
 
-- Full context, stack, and locked decisions: `openspec/config.yaml` and `openspec/project.md`
-- Architecture details: `docs/architecture.md`, `docs/constraints.md`, `docs/tdd-plan.md`
+**Current state:** the repository is at skeleton stage. `app/src` contains only the Android Studio template code (`MainActivity`, Compose theme, sample tests). The architecture, domain models, and layers are locked down in the documentation and in the active OpenSpec change `add-receipt-scanning`, but are not implemented yet.
+
+Key context sources:
+
+- `openspec/config.yaml` — development rules (TDD, layers, language policy), **the single source of truth**; do not duplicate them here, edit them there
+- `openspec/project.md` — tech stack and locked product decisions
+- `docs/architecture.md` — layers (domain / data / presentation), components, data flow
+- `docs/constraints.md` — technical, product, and process constraints
+- `docs/tdd-plan.md` — testing strategy and Definition of Done
+- `docs/user-flow.md`, `docs/roadmap.md` — scenarios and milestones
+- `openspec/changes/add-receipt-scanning/` — active change: proposal, design, specs, tasks
+
+## Tech stack
+
+- Language: Kotlin 2.2.10, JVM target 11, toolchain JDK 25 (foojay-resolver)
+- Build: Gradle (Kotlin DSL), AGP 9.5.1, compileSdk/targetSdk 37, minSdk 24
+- UI: Jetpack Compose (BOM 2026.02.01, Material 3), navigation — Navigation Compose
+- Architecture: Clean Architecture (domain / data / presentation) + MVVM
+- DI: Hilt; storage: Room (SQLite); network: Retrofit + OkHttp + kotlinx.serialization
+- Images: system Photo Picker, JPEG compression before upload
+- Tests: JUnit, kotlinx-coroutines-test, Turbine, Robolectric and Compose UI Test where needed
+
+Note: Hilt, Room, Retrofit and other dependencies are **planned but not added yet** — `gradle/libs.versions.toml` currently contains only the template's Compose/JUnit/Espresso entries. Do not change dependency versions in `gradle/libs.versions.toml` without a stated reason.
 
 ## Build and test
 
@@ -17,40 +38,58 @@ Guidelines for agents working in this repository.
 ./gradlew lint            # static analysis
 ```
 
-Tests must be green before a task is considered done.
+Tests must be green before a task is considered done. There is no CI or deployment process in the repository — artifacts are built locally.
+
+## Code structure
+
+- Single module `:app`, root package `com.example.desintegrator`
+- New code is organized into `domain` / `data` / `presentation` layers per `docs/architecture.md`; dependencies point inward: presentation → domain ← data
+- Domain is pure Kotlin with no Android dependencies; external systems (LLM API, DB, files) exist for it only as interfaces (ports): `ReceiptRecognizer`, `ListRepository`
+- The most fragile component is `ReceiptResponseParser` (LLM response string → list of items); it is covered by golden tests first, with fixtures in `src/test/resources/golden/`
 
 ## Development rules
 
-Follow the rules in `openspec/config.yaml` — they are the single source of truth for:
+Full rules are in `openspec/config.yaml`. In brief:
 
-- TDD workflow (failing test → minimal implementation → refactor)
-- External dependencies (LLM, DB, files) only behind domain-layer interfaces, faked in tests
-- Language policy: code and identifiers in English; user-facing texts and documentation in Russian
-- OpenSpec artifact rules (proposals, specs, designs, tasks are written in Russian)
-
-Do not duplicate those rules here; update `openspec/config.yaml` instead.
-
-## Boundaries
-
-- Never commit or push unless the user explicitly asks
-- Do not change dependency versions in `gradle/libs.versions.toml` without a stated reason
-- <!-- TODO(user): where the Kimi API key lives and which files must never be read or committed (e.g. local.properties?) -->
-
-## Code conventions
-
-- Package root: `com.example.desintegrator`; new code is split by layer (`domain` / `data` / `presentation`) per `docs/architecture.md`
+- **TDD:** failing test first → minimal implementation → refactor. Code without a preceding failing test is not accepted
+- External dependencies (LLM, DB, files) live only behind domain-layer interfaces; faked in tests
+- **Language policy:** code and identifiers in English; user-facing texts and documentation in Russian
+- One commit cycle = one completed task from tasks.md with green tests
 - <!-- TODO(user): test naming convention (e.g. `should ... when ...`?) -->
-- <!-- TODO(user): any other conventions worth enforcing -->
+
+## Testing
+
+Layered pyramid (details in `docs/tdd-plan.md`):
+
+1. Domain — plain JUnit unit tests, maximum coverage
+2. LLM response parser — golden tests on frozen responses, priority #1
+3. Network — unit tests + MockWebServer (request shape, 4xx/5xx/timeout mapping)
+4. Storage — Room with in-memory DB (CRUD, cascade delete)
+5. ViewModel — coroutines-test + Turbine (state transitions)
+6. UI — targeted Compose tests, only critical paths
+
+The LLM is **never called** in automated tests (non-determinism): parser behavior is pinned by golden files; model quality is evaluated manually on photos from `test-receipts/`. Not tested automatically: LLM quality itself, the system Photo Picker, Hilt/Room codegen.
+
+## Security
+
+- **The Kimi API key must never be committed or embedded in the app** (it can be extracted from the APK). MVP: local developer configuration; before release — a secure vault or backend proxy
+- `local.properties` is in `.gitignore` — do not read or commit files containing secrets
+- <!-- TODO(user): where exactly the Kimi API key lives and which files must never be read/committed -->
+- Receipt photos are sent to a third-party API and may contain personal data — the user must be warned
 
 ## Working with OpenSpec
 
-- New features and behavior changes go through an OpenSpec change (`openspec-propose` → apply → archive); do not edit specs outside the workflow
-- Small bugfixes and chores that don't change behavior may be done directly, without a change proposal
-- <!-- TODO(user): confirm where the line between "small fix" and "needs a change" lies -->
+- New features and behavior changes go through an OpenSpec change only (`openspec-propose` → apply → archive); specs are not edited outside the workflow
+- Small bugfixes and chores without behavior changes may be done directly, without a proposal
+- Validate a change with `openspec validate <id> --strict` before implementation and before archiving
+- OpenSpec artifacts (proposal, specs, design, tasks) are written in Russian
+- Before archiving, check that all tasks in tasks.md are checked off
+- <!-- TODO(user): where the line between "small fix" and "needs a change" lies -->
 
-## Commit style
+## Boundaries
 
-- <!-- TODO(user): commit message format (conventional commits? language?) -->
+- Never commit or push without an explicit request from the user
+- Commit style: <!-- TODO(user): message format (conventional commits? language?) -->
 
 ## Subagents
 
@@ -60,8 +99,11 @@ Do not duplicate those rules here; update `openspec/config.yaml` instead.
 
 ## Token economy
 
-- Don't read whole files without need: use Grep/Glob to locate the spot, then Read the relevant line range
+- Don't read whole files without need: use Grep/Glob first, then Read the relevant line range
 - Don't re-read a file after a successful Edit/Write
 - Don't redo searches a subagent already performed
-- Keep prompts and replies concise; progress notes between tool calls should be 1–2 sentences
+- Keep prompts and replies concise; progress notes between tool calls — 1–2 sentences
+- Don't run full builds without need; compile or test only the affected module/tests
+- Limit command output (`head`, `--max-count`, narrow paths) instead of dumping whole logs
+- Don't duplicate context from docs in replies; reference the file instead
 - In AGENTS.md and docs, write only what is not obvious from the code itself
