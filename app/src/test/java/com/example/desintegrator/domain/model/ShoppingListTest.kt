@@ -3,9 +3,12 @@ package com.example.desintegrator.domain.model
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.jupiter.api.Tag
 
 class ShoppingListTest {
     @Test
+    @Tag("TST01-007")
+    @Tag("SPC01-014")
     fun `creates list with supplied values`() {
         val items = listOf(ReceiptItem(name = "Хлеб"))
         val shoppingList = ShoppingList(
@@ -22,6 +25,8 @@ class ShoppingListTest {
     }
 
     @Test
+    @Tag("TST01-008")
+    @Tag("SPC01-015")
     fun `allows empty items before save validation`() {
         val shoppingList = ShoppingList(
             title = "Новый список",

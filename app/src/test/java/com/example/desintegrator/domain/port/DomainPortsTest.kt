@@ -7,9 +7,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
+import org.junit.jupiter.api.Tag
 
 class DomainPortsTest {
     @Test
+    @Tag("TST01-009")
+    @Tag("SPC01-004")
+    @Tag("SPC01-008")
     fun `recognizer port supports success and typed failure`() = runTest {
         val items = listOf(ReceiptItem(name = "Хлеб"))
         val error = RecognitionError.NoNetwork
@@ -30,6 +34,11 @@ class DomainPortsTest {
     }
 
     @Test
+    @Tag("TST01-010")
+    @Tag("SPC01-006")
+    @Tag("SPC01-008")
+    @Tag("SPC01-009")
+    @Tag("SPC01-010")
     fun `recognizer errors represent supported failure categories`() {
         val errors = listOf(
             RecognitionError.NoNetwork,
@@ -44,6 +53,10 @@ class DomainPortsTest {
     }
 
     @Test
+    @Tag("TST01-011")
+    @Tag("SPC01-014")
+    @Tag("SPC01-016")
+    @Tag("SPC01-018")
     fun `repository port is replaceable by an in-memory fake`() = runTest {
         val repository = FakeListRepository()
         val list = ShoppingList(
