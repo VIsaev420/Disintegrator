@@ -74,3 +74,14 @@ ID будущего теста назначается только при соз
 | TST01-026 | `rejects response without store` | TSK01-005 | SPC01-006 |
 | TST01-027 | `rejects response without date` | TSK01-005 | SPC01-006 |
 | TST01-028 | `rejects response without total` | TSK01-005 | SPC01-006 |
+| TST01-029 | `builds json mode vision request with receipt schema` | TSK01-009 | SPC01-003, SPC01-004 |
+| TST01-030 | `recognizes receipt through retrofit service` | TSK01-010 | SPC01-004 |
+| TST01-031 | `compresses large image below target size and resolution` | TSK01-011 | SPC01-003 |
+| TST01-032 | `returns base64 encoded jpeg` | TSK01-011 | SPC01-003 |
+| TST01-033 | `maps unavailable connection to no network` | TSK01-012 | SPC01-008 |
+| TST01-034 | `maps read timeout to timeout failure` | TSK01-012 | SPC01-009 |
+| TST01-035 | `maps client and server http errors to api failure` | TSK01-012 | SPC01-009 |
+| TST01-036 | `maps malformed success response to invalid response` | TSK01-012 | SPC01-006 |
+| TST01-037 | `rejects blank api key before network request` | TSK01-012 | SPC01-010 |
+| TST01-038 | `calculates power of two sample size before decoding` | TSK01-011 | SPC01-003 |
+| TST01-039 | `skips network request when device is offline` | TSK01-012 | SPC01-008 |
