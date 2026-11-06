@@ -55,7 +55,7 @@ Full rules are in `openspec/config.yaml`. In brief:
 - External dependencies (LLM, DB, files) live only behind domain-layer interfaces; faked in tests
 - **Language policy:** code and identifiers in English; user-facing texts and documentation in Russian
 - One commit cycle = one completed task from tasks.md with green tests
-- <!-- TODO(user): test naming convention (e.g. `should ... when ...`?) -->
+- Test naming convention: use TDD approach
 
 ## Testing
 
@@ -74,7 +74,7 @@ The LLM is **never called** in automated tests (non-determinism): parser behavio
 
 - **The Kimi API key must never be committed or embedded in the app** (it can be extracted from the APK). MVP: local developer configuration; before release — a secure vault or backend proxy
 - `local.properties` is in `.gitignore` — do not read or commit files containing secrets
-- <!-- TODO(user): where exactly the Kimi API key lives and which files must never be read/committed -->
+- Kimi API key lives in `local.properties` and must never be read/committed
 - Receipt photos are sent to a third-party API and may contain personal data — the user must be warned
 
 ## Working with OpenSpec
@@ -84,12 +84,19 @@ The LLM is **never called** in automated tests (non-determinism): parser behavio
 - Validate a change with `openspec validate <id> --strict` before implementation and before archiving
 - OpenSpec artifacts (proposal, specs, design, tasks) are written in Russian
 - Before archiving, check that all tasks in tasks.md are checked off
-- <!-- TODO(user): where the line between "small fix" and "needs a change" lies -->
 
 ## Boundaries
 
 - Never commit or push without an explicit request from the user
-- Commit style: <!-- TODO(user): message format (conventional commits? language?) -->
+- Commit style: a brief list explaining the rationale behind the changes made
+
+Example:
+```text
+add-receipt-scanning
+- added project skeleton
+- added domain layer
+- added tests
+```
 
 ## Subagents
 
