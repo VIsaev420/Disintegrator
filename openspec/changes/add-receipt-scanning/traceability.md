@@ -85,3 +85,14 @@ ID будущего теста назначается только при соз
 | TST01-037 | `rejects blank api key before network request` | TSK01-012 | SPC01-010 |
 | TST01-038 | `calculates power of two sample size before decoding` | TSK01-011 | SPC01-003 |
 | TST01-039 | `skips network request when device is offline` | TSK01-012 | SPC01-008 |
+| TST01-040 | `inserts and reads list with ordered items` | TSK01-013 | SPC01-014 |
+| TST01-041 | `returns lists newest first` | TSK01-013 | SPC01-016 |
+| TST01-042 | `deleting list cascades to its items` | TSK01-013 | SPC01-018 |
+| TST01-043 | `saves and reads domain list with exact values` | TSK01-014 | SPC01-014 |
+| TST01-044 | `returns history newest first or empty` | TSK01-014 | SPC01-016, SPC01-017 |
+| TST01-045 | `deletes saved list from history` | TSK01-014 | SPC01-018 |
+| TST01-046 | `updates list and replaces its items` | TSK01-014 | SPC01-011, SPC01-014 |
+| TST01-047 | `rejects empty list without writing to database` | TSK01-014 | SPC01-015 |
+| TST01-048 | `rolls back parent list when item insertion fails` | TSK01-014 | SPC01-014 |
+| TST01-049 | `rolls back list update when item replacement fails` | TSK01-014 | SPC01-011, SPC01-014 |
+| TST01-050 | `rejects empty update without changing saved list` | TSK01-014 | SPC01-015 |
