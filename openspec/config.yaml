@@ -23,18 +23,28 @@ context: |
   - A manual edit screen is always mandatory, even on perfect recognition.
   - Online only; no offline mode in the MVP.
 
+# Language policy.
+# Write this file, AGENTS.md, and all agent-facing instructions in English,
+# including instructions that require Russian output.
+# Write OpenSpec artifacts and user-facing texts in Russian.
+
 # Per-artifact rules.
 rules:
   proposal:
     - Write the proposal in Russian
   specs:
     - Write specs in Russian
+    - Assign stable IDs to scenarios using `SPC<change-number>-<next-free-item-number>` (for example, `SPC01-001`); `01` denotes add-receipt-scanning, and subsequent changes receive the next available two-digit change number in the repository
   design:
     - Write the design in Russian
     - Place external dependencies (LLM, DB, files) only behind interfaces in the domain layer
+    - Assign stable IDs to decisions using `D<next-free-number>` within the change (for example, `D01`)
   tasks:
     - Write tasks in Russian
     - Shape tasks so each one ends with green tests
+    - Assign stable IDs to tasks using `TSK<change-number>-<next-free-item-number>` (for example, `TSK01-001`)
+    - Existing IDs must never be renumbered or reused; new items always receive the next available number within their change and type
+    - Every task must have a row in traceability.md; the row links the task to relevant design decisions and/or spec scenarios, and an em dash `—` explicitly indicates no direct link (including for infrastructure and verification tasks and tasks related only to design)
 
 # Per-operation guidance.
 operations:
@@ -42,8 +52,11 @@ operations:
     guidance:
       - "Follow TDD: failing test first, then minimal implementation, then refactor"
       - Substitute external dependencies with fakes behind domain-layer interfaces in tests
-      - Write code and identifiers in English; user-facing texts and documentation in Russian
+      - Write code and identifiers in English
       - One commit cycle = one completed task from tasks.md with green tests
+      - "Assign a test ID only when creating its method, using `TST<change-number>-<next-free-item-number>` (for example, `TST01-001`)"
+      - "Add exactly one `@Tag` with the test ID (`TST...`) and one or more `@Tag` annotations with the IDs of the relevant scenarios (`SPC...`) to each test method associated with a change scenario; add a row to traceability.md"
+      - "Do not associate template tests outside the change with scenarios"
   archive:
     guidance:
       - Before archiving, verify all tasks in tasks.md are checked off

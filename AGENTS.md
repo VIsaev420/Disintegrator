@@ -53,7 +53,7 @@ Full rules are in `openspec/config.yaml`. In brief:
 
 - **TDD:** failing test first → minimal implementation → refactor. Code without a preceding failing test is not accepted
 - External dependencies (LLM, DB, files) live only behind domain-layer interfaces; faked in tests
-- **Language policy:** code and identifiers in English; user-facing texts and documentation in Russian
+- **Language policy:** configuration and agent-facing instructions in English; code and identifiers in English; OpenSpec artifacts and user-facing texts in Russian
 - One commit cycle = one completed task from tasks.md with green tests
 - Test naming convention: use TDD approach
 
