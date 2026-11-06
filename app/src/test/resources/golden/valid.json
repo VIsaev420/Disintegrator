@@ -1,0 +1,9 @@
+{
+  "store": "Пятёрочка",
+  "date": "2026-10-30",
+  "items": [
+    {"name": "Молоко", "price": 79.90, "quantity": 1},
+    {"name": "Хлеб", "price": 45.00, "quantity": 2}
+  ],
+  "total": 169.90
+}

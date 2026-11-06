@@ -57,3 +57,20 @@ ID будущего теста назначается только при соз
 | TST01-009 | `recognizer port supports success and typed failure` | TSK01-004 | SPC01-004, SPC01-008 |
 | TST01-010 | `recognizer errors represent supported failure categories` | TSK01-004 | SPC01-006, SPC01-008, SPC01-009, SPC01-010 |
 | TST01-011 | `repository port is replaceable by an in-memory fake` | TSK01-004 | SPC01-014, SPC01-016, SPC01-018 |
+| TST01-012 | `parses valid receipt json` | TSK01-005 | SPC01-004 |
+| TST01-013 | `extracts json from surrounding text` | TSK01-005 | SPC01-004 |
+| TST01-014 | `extracts json from markdown fence` | TSK01-005 | SPC01-004 |
+| TST01-015 | `keeps items with missing names and prices` | TSK01-005 | SPC01-007 |
+| TST01-016 | `rejects malformed json` | TSK01-005 | SPC01-006 |
+| TST01-017 | `rejects valid json with wrong schema` | TSK01-005 | SPC01-006 |
+| TST01-018 | `accepts empty items list` | TSK01-005 | SPC01-004 |
+| TST01-019 | `normalizes numeric and formatted string prices` | TSK01-007 | SPC01-004 |
+| TST01-020 | `uses single quantity when it is missing or null` | TSK01-007 | SPC01-007 |
+| TST01-021 | `trims item names` | TSK01-007 | SPC01-007 |
+| TST01-022 | `returns recognized items on success` | TSK01-008 | SPC01-004 |
+| TST01-023 | `returns network failure from recognizer` | TSK01-008 | SPC01-008 |
+| TST01-024 | `returns invalid response failure from recognizer` | TSK01-008 | SPC01-006 |
+| TST01-025 | `extracts json when surrounding text contains braces` | TSK01-005 | SPC01-004 |
+| TST01-026 | `rejects response without store` | TSK01-005 | SPC01-006 |
+| TST01-027 | `rejects response without date` | TSK01-005 | SPC01-006 |
+| TST01-028 | `rejects response without total` | TSK01-005 | SPC01-006 |
