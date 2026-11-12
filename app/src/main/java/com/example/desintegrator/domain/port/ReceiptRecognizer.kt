@@ -22,4 +22,6 @@ sealed interface RecognitionError {
     data object InvalidResponse : RecognitionError
 
     data object MissingApiKey : RecognitionError
+
+    data object ImageRead : RecognitionError
 }

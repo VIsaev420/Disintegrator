@@ -74,7 +74,7 @@ The LLM is **never called** in automated tests (non-determinism): parser behavio
 
 - **The Kimi API key must never be committed or embedded in the app** (it can be extracted from the APK). MVP: local developer configuration; before release — a secure vault or backend proxy
 - `local.properties` is in `.gitignore` — do not read or commit files containing secrets
-- Kimi API key lives in `local.properties` and must never be read/committed
+- For local development, the Kimi API key is read from the app-private `files/kimi_api_key`; it must never be committed or embedded in build outputs
 - Receipt photos are sent to a third-party API and may contain personal data — the user must be warned
 
 ## Working with OpenSpec

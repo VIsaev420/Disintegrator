@@ -96,3 +96,30 @@ ID будущего теста назначается только при соз
 | TST01-048 | `rolls back parent list when item insertion fails` | TSK01-014 | SPC01-014 |
 | TST01-049 | `rolls back list update when item replacement fails` | TSK01-014 | SPC01-011, SPC01-014 |
 | TST01-050 | `rejects empty update without changing saved list` | TSK01-014 | SPC01-015 |
+| TST01-051 | `selected photo is available for preview and enables recognition` | TSK01-015 | SPC01-001 |
+| TST01-052 | `cancelling photo picker keeps initial state without error` | TSK01-015 | SPC01-002 |
+| TST01-053 | `shows selected photo preview and enabled recognition action` | TSK01-015 | SPC01-001 |
+| TST01-054 | `loading blocks duplicate recognition requests` | TSK01-016 | SPC01-005 |
+| TST01-055 | `successful recognition emits items for review` | TSK01-016 | SPC01-004 |
+| TST01-056 | `failed recognition keeps photo and retry reads it again` | TSK01-016 | SPC01-006 |
+| TST01-057 | `shows network error and retries on user action` | TSK01-016 | SPC01-008 |
+| TST01-058 | `shows loading and disables recognition action` | TSK01-016 | SPC01-005 |
+| TST01-059 | `editing immediately updates name price and quantity` | TSK01-017 | SPC01-011 |
+| TST01-060 | `deleting removes item without confirmation` | TSK01-017 | SPC01-012 |
+| TST01-061 | `adding appends an empty editable item` | TSK01-017 | SPC01-013 |
+| TST01-062 | `edits item fields on screen` | TSK01-017 | SPC01-011 |
+| TST01-063 | `adds a new editable row on screen` | TSK01-017 | SPC01-013 |
+| TST01-064 | `deletes item from screen` | TSK01-017 | SPC01-012 |
+| TST01-065 | `saves nonempty list and returns generated id` | TSK01-018 | SPC01-014 |
+| TST01-066 | `rejects empty list without writing to repository` | TSK01-018 | SPC01-015 |
+| TST01-067 | `saves edited list and emits navigation to history` | TSK01-018 | SPC01-014 |
+| TST01-068 | `empty list shows error and is not saved` | TSK01-018 | SPC01-015 |
+| TST01-069 | `invalid edited quantity shows error and is not saved` | TSK01-018 | SPC01-011 |
+| TST01-070 | `empty list save shows explanation on screen` | TSK01-018 | SPC01-015 |
+| TST01-071 | `missing local key file returns blank key` | TSK01-016 | SPC01-010 |
+| TST01-072 | `loads trimmed key from private local file` | TSK01-016 | SPC01-010 |
+| TST01-073 | `image read failure resets loading and keeps selected photo` | TSK01-016 | — |
+| TST01-074 | `save failure keeps edits and allows retry` | TSK01-018 | SPC01-014 |
+| TST01-075 | `repeated initialization does not overwrite user edits` | TSK01-017 | SPC01-011 |
+| TST01-076 | `recognized items survive saved state round trip` | TSK01-017 | SPC01-004 |
+| TST01-077 | `large preview uses power of two downsample` | TSK01-015 | SPC01-003 |
