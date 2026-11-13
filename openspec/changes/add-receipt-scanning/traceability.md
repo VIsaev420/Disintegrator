@@ -123,3 +123,15 @@ ID будущего теста назначается только при соз
 | TST01-075 | `repeated initialization does not overwrite user edits` | TSK01-017 | SPC01-011 |
 | TST01-076 | `recognized items survive saved state round trip` | TSK01-017 | SPC01-004 |
 | TST01-077 | `large preview uses power of two downsample` | TSK01-015 | SPC01-003 |
+| TST01-078 | `refresh loads saved lists into state` | TSK01-019 | SPC01-016 |
+| TST01-079 | `refresh exposes empty history` | TSK01-019 | SPC01-017 |
+| TST01-080 | `saved lists show title and date and open on click` | TSK01-019 | SPC01-016 |
+| TST01-081 | `empty history invites recognition and starts new list` | TSK01-019 | SPC01-017 |
+| TST01-082 | `load shows selected saved list` | TSK01-020 | SPC01-016 |
+| TST01-083 | `confirmed deletion removes list and emits navigation event` | TSK01-020 | SPC01-018 |
+| TST01-084 | `cancelling deletion keeps list unchanged` | TSK01-020 | SPC01-019 |
+| TST01-085 | `screen shows saved list items` | TSK01-020 | SPC01-016 |
+| TST01-086 | `confirmation button requests deletion` | TSK01-020 | SPC01-018 |
+| TST01-087 | `cancel button dismisses confirmation without deleting` | TSK01-020 | SPC01-019 |
+| TST01-088 | `deletion event is delivered to collector attached after completion` | TSK01-020 | SPC01-018 |
+| TST01-089 | `delete button opens confirmation and confirm requests deletion` | TSK01-020 | SPC01-018 |
