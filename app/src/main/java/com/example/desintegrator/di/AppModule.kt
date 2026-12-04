@@ -6,6 +6,8 @@ import com.example.desintegrator.data.recognition.AndroidImageCompressor
 import com.example.desintegrator.data.recognition.AndroidNetworkConnectivity
 import com.example.desintegrator.data.recognition.AndroidReceiptImageReader
 import com.example.desintegrator.data.recognition.KimiApiService
+import com.example.desintegrator.BuildConfig
+import com.example.desintegrator.data.recognition.ApiKeySource
 import com.example.desintegrator.data.recognition.KimiReceiptRecognizer
 import com.example.desintegrator.data.recognition.KimiRequestFactory
 import com.example.desintegrator.data.recognition.LocalApiKeyProvider
@@ -65,7 +67,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideKimiApiService(json: Json): KimiApiService = Retrofit.Builder()
-        .baseUrl("https://api.moonshot.ai/v1/")
+        .baseUrl("https://api.kimi.com/coding/v1/")
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(KimiApiService::class.java)
@@ -77,11 +79,14 @@ object AppModule {
         api: KimiApiService,
     ): ReceiptRecognizer = KimiReceiptRecognizer(
         api = api,
-        requestFactory = KimiRequestFactory(model = "kimi-k2.5"),
+        requestFactory = KimiRequestFactory(model = "kimi-for-coding"),
         imageCompressor = AndroidImageCompressor(),
         parser = ReceiptResponseParser(),
         networkConnectivity = AndroidNetworkConnectivity(context),
-        apiKey = LocalApiKeyProvider(context.filesDir).load(),
+        apiKey = ApiKeySource(
+            buildConfigKey = BuildConfig.KIMI_API_KEY,
+            fileKey = { LocalApiKeyProvider(context.filesDir).load() },
+        ).resolve(),
     )
 
     @Provides

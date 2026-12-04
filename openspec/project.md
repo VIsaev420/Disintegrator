@@ -10,7 +10,7 @@ Android-приложение, которое превращает фотогра
 - DI: Hilt
 - Локальное хранение: Room (SQLite)
 - Сеть: Retrofit + OkHttp + kotlinx.serialization
-- LLM-провайдер: Kimi API (OpenAI-совместимый, base URL `https://api.moonshot.ai/v1`), vision-модели семейства kimi
+- LLM-провайдер: Kimi Coding API (протокол Anthropic Messages, base URL `https://api.kimi.com/coding/v1`), модель `kimi-for-coding`
 - Изображения: выбор из галереи через системный Photo Picker; сжатие перед отправкой
 - Тесты: JUnit, kotlinx-coroutines-test, Turbine, Robolectric (при необходимости), Compose UI Test
 

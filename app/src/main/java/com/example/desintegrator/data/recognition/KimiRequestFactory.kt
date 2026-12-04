@@ -5,25 +5,27 @@ import kotlinx.serialization.Serializable
 
 class KimiRequestFactory(
     private val model: String,
+    private val maxTokens: Int = 8192,
 ) {
     fun create(imageBase64: String): KimiRequest = KimiRequest(
         model = model,
+        maxTokens = maxTokens,
+        system = RECEIPT_PROMPT,
         messages = listOf(
-            KimiMessage(
-                role = "system",
-                content = listOf(KimiContent(type = "text", text = RECEIPT_PROMPT)),
-            ),
             KimiMessage(
                 role = "user",
                 content = listOf(
                     KimiContent(
-                        type = "image_url",
-                        imageUrl = KimiImageUrl(url = "data:image/jpeg;base64,$imageBase64"),
+                        type = "image",
+                        source = KimiImageSource(
+                            type = "base64",
+                            mediaType = "image/jpeg",
+                            data = imageBase64,
+                        ),
                     ),
                 ),
             ),
         ),
-        responseFormat = KimiResponseFormat(type = "json_object"),
     )
 
     private companion object {
@@ -38,8 +40,9 @@ class KimiRequestFactory(
 @Serializable
 data class KimiRequest(
     val model: String,
+    @SerialName("max_tokens") val maxTokens: Int,
+    val system: String,
     val messages: List<KimiMessage>,
-    @SerialName("response_format") val responseFormat: KimiResponseFormat,
 )
 
 @Serializable
@@ -51,16 +54,12 @@ data class KimiMessage(
 @Serializable
 data class KimiContent(
     val type: String,
-    val text: String? = null,
-    @SerialName("image_url") val imageUrl: KimiImageUrl? = null,
+    val source: KimiImageSource? = null,
 )
 
 @Serializable
-data class KimiImageUrl(
-    val url: String,
-)
-
-@Serializable
-data class KimiResponseFormat(
+data class KimiImageSource(
     val type: String,
+    @SerialName("media_type") val mediaType: String,
+    val data: String,
 )

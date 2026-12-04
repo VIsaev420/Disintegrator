@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -20,6 +22,15 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val localPropertiesFile = rootProject.file("local.properties")
+        val kimiApiKey = if (localPropertiesFile.isFile) {
+            Properties().apply { localPropertiesFile.inputStream().use(::load) }
+                .getProperty("kimi.api.key", "")
+        } else {
+            ""
+        }
+        buildConfigField("String", "KIMI_API_KEY", "\"$kimiApiKey\"")
     }
 
     buildTypes {
@@ -36,6 +47,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true

@@ -4,7 +4,7 @@ Guidelines for agents working in this repository.
 
 ## Project overview
 
-`desintegrator` — an Android app that turns a photo of a receipt into an editable digital shopping list. Recognition is done by an external vision LLM — the Kimi API (OpenAI-compatible, base URL `https://api.moonshot.ai/v1`). Future direction: recognizing handwritten and printed paper lists.
+`desintegrator` — an Android app that turns a photo of a receipt into an editable digital shopping list. Recognition is done by an external vision LLM — the Kimi Coding API (Anthropic Messages protocol, base URL `https://api.kimi.com/coding/v1`, model `kimi-for-coding`). Future direction: recognizing handwritten and printed paper lists.
 
 **Current state:** the repository is at skeleton stage. `app/src` contains only the Android Studio template code (`MainActivity`, Compose theme, sample tests). The architecture, domain models, and layers are locked down in the documentation and in the active OpenSpec change `add-receipt-scanning`, but are not implemented yet.
 
@@ -74,7 +74,7 @@ The LLM is **never called** in automated tests (non-determinism): parser behavio
 
 - **The Kimi API key must never be committed or embedded in the app** (it can be extracted from the APK). MVP: local developer configuration; before release — a secure vault or backend proxy
 - `local.properties` is in `.gitignore` — do not read or commit files containing secrets
-- For local development, the Kimi API key is read from the app-private `files/kimi_api_key`; it must never be committed or embedded in build outputs
+- For local development (MVP), the Kimi API key is injected from `local.properties` (`kimi.api.key`) into `BuildConfig.KIMI_API_KEY` at build time; the app-private `files/kimi_api_key` remains a fallback source. The key must never be committed; before any release it must move to user-entered settings or a backend proxy
 - Receipt photos are sent to a third-party API and may contain personal data — the user must be warned
 
 ## Working with OpenSpec

@@ -6,24 +6,21 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface KimiApiService {
-    @POST("chat/completions")
+    @POST("messages")
     suspend fun recognize(
         @Header("Authorization") authorization: String,
+        @Header("anthropic-version") anthropicVersion: String,
         @Body request: KimiRequest,
     ): KimiResponse
 }
 
 @Serializable
 data class KimiResponse(
-    val choices: List<KimiChoice>,
+    val content: List<KimiContentBlock>,
 )
 
 @Serializable
-data class KimiChoice(
-    val message: KimiResponseMessage,
-)
-
-@Serializable
-data class KimiResponseMessage(
-    val content: String?,
+data class KimiContentBlock(
+    val type: String,
+    val text: String? = null,
 )

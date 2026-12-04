@@ -19,17 +19,20 @@ import java.util.concurrent.TimeUnit
 
 private val testJson = Json { ignoreUnknownKeys = true }
 
+private const val RECEIPT_JSON =
+    "{\\\"store\\\":\\\"Shop\\\",\\\"date\\\":\\\"2026-11-06\\\",\\\"items\\\":[{\\\"name\\\":\\\"Milk\\\",\\\"price\\\":10.5,\\\"quantity\\\":1}],\\\"total\\\":10.5}"
+
+private fun successBody(text: String) =
+    """{"id":"msg-1","type":"message","role":"assistant","content":[{"type":"text","text":"$text"}],"model":"kimi-test"}"""
+
 class KimiReceiptRecognizerTest {
     @Test
     @Tag("TST01-030")
     @Tag("SPC01-004")
+    @Tag("SPC02-001")
     fun `recognizes receipt through retrofit service`() = runTest {
         val server = MockWebServer()
-        server.enqueue(
-            MockResponse().setBody(
-                """{"id":"chatcmpl-1","object":"chat.completion","created":1,"model":"kimi-test","choices":[{"index":0,"message":{"role":"assistant","content":"{\"store\":\"Shop\",\"date\":\"2026-11-06\",\"items\":[{\"name\":\"Milk\",\"price\":10.5,\"quantity\":1}],\"total\":10.5}"},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}""",
-            ),
-        )
+        server.enqueue(MockResponse().setBody(successBody(RECEIPT_JSON)))
         server.start()
 
         try {
@@ -51,8 +54,69 @@ class KimiReceiptRecognizerTest {
                 result,
             )
             val request = server.takeRequest()
-            assertEquals("/v1/chat/completions", request.path)
+            assertEquals("/v1/messages", request.path)
             assertEquals("Bearer test-key", request.getHeader("Authorization"))
+            assertEquals("2023-06-01", request.getHeader("anthropic-version"))
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    @Tag("TST02-004")
+    @Tag("SPC02-002")
+    fun `concatenates text of multiple content blocks before parsing`() = runTest {
+        val server = MockWebServer()
+        server.enqueue(
+            MockResponse().setBody(
+                """{"content":[{"type":"text","text":"Recognized receipt: "},{"type":"text","text":"$RECEIPT_JSON"}]}""",
+            ),
+        )
+        server.start()
+
+        try {
+            val result = recognizer(server).recognize(byteArrayOf(1))
+
+            assertEquals(
+                RecognitionResult.Success(
+                    listOf(ReceiptItem("Milk", BigDecimal("10.5"), BigDecimal.ONE)),
+                ),
+                result,
+            )
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    @Tag("TST02-005")
+    @Tag("SPC02-003")
+    fun `maps empty content array to invalid response`() = runTest {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody("""{"content":[]}"""))
+        server.start()
+
+        try {
+            val result = recognizer(server).recognize(byteArrayOf(1))
+
+            assertEquals(RecognitionResult.Failure(RecognitionError.InvalidResponse), result)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    @Tag("TST02-006")
+    @Tag("SPC02-003")
+    fun `maps empty text block to invalid response`() = runTest {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody("""{"content":[{"type":"text","text":""}]}"""))
+        server.start()
+
+        try {
+            val result = recognizer(server).recognize(byteArrayOf(1))
+
+            assertEquals(RecognitionResult.Failure(RecognitionError.InvalidResponse), result)
         } finally {
             server.shutdown()
         }
@@ -99,7 +163,7 @@ class KimiReceiptRecognizerTest {
             val server = MockWebServer()
             server.enqueue(
                 MockResponse().setResponseCode(status).setBody(
-                    """{"error":{"message":"request failed","type":"api_error","code":"error"}}""",
+                    """{"type":"error","error":{"type":"api_error","message":"request failed"}}""",
                 ),
             )
             server.start()
@@ -123,7 +187,7 @@ class KimiReceiptRecognizerTest {
     @Tag("SPC01-006")
     fun `maps malformed success response to invalid response`() = runTest {
         val server = MockWebServer()
-        server.enqueue(MockResponse().setBody("""{"choices":["""))
+        server.enqueue(MockResponse().setBody("""{"content":["""))
         server.start()
 
         try {
@@ -138,13 +202,10 @@ class KimiReceiptRecognizerTest {
     @Test
     @Tag("TST01-037")
     @Tag("SPC01-010")
+    @Tag("SPC02-004")
     fun `rejects blank api key before network request`() = runTest {
         val server = MockWebServer()
-        server.enqueue(
-            MockResponse().setBody(
-                """{"choices":[{"message":{"content":"{\"store\":\"Shop\",\"date\":\"2026-11-06\",\"items\":[],\"total\":0}"}}]}""",
-            ),
-        )
+        server.enqueue(MockResponse().setBody(successBody(RECEIPT_JSON)))
         server.start()
 
         try {

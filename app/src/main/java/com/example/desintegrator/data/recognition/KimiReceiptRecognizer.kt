@@ -27,10 +27,16 @@ class KimiReceiptRecognizer(
         return try {
             val response = api.recognize(
                 authorization = "Bearer $apiKey",
+                anthropicVersion = ANTHROPIC_VERSION,
                 request = requestFactory.create(imageCompressor.compressToBase64(imageBytes)),
             )
-            val content = response.choices.firstOrNull()?.message?.content
-                ?: return RecognitionResult.Failure(RecognitionError.InvalidResponse)
+            val content = response.content
+                .filter { it.type == "text" }
+                .mapNotNull { it.text }
+                .joinToString("")
+            if (content.isBlank()) {
+                return RecognitionResult.Failure(RecognitionError.InvalidResponse)
+            }
             parser.parse(content)
         } catch (_: SocketTimeoutException) {
             RecognitionResult.Failure(RecognitionError.Timeout)
@@ -43,5 +49,9 @@ class KimiReceiptRecognizer(
         } catch (_: IOException) {
             RecognitionResult.Failure(RecognitionError.NoNetwork)
         }
+    }
+
+    private companion object {
+        const val ANTHROPIC_VERSION = "2023-06-01"
     }
 }

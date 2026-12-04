@@ -5,8 +5,9 @@ schema: spec-driven
 context: |
   Project: desintegrator — an Android app that turns a photo of a
   receipt into an editable digital shopping list. Recognition is done by
-  an external vision LLM: Kimi API (OpenAI-compatible, base URL
-  https://api.moonshot.ai/v1), kimi model family. Future scope:
+  an external vision LLM: Kimi Coding API (Anthropic Messages
+  protocol, base URL https://api.kimi.com/coding/v1, model
+  kimi-for-coding). Future scope:
   recognizing handwritten and printed paper lists.
 
   Stack: Kotlin; Jetpack Compose + Navigation Compose; Clean Architecture
