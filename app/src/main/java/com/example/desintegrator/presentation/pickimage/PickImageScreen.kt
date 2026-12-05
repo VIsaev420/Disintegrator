@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun PickImageRoute(
-    onRecognized: (List<com.example.desintegrator.domain.model.ReceiptItem>) -> Unit,
+    onRecognized: (List<com.example.desintegrator.domain.model.ReceiptItem>, String?, String?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PickImageViewModel = hiltViewModel(),
 ) {
@@ -56,7 +56,7 @@ fun PickImageRoute(
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is PickImageEvent.Recognized -> onRecognized(event.items)
+                is PickImageEvent.Recognized -> onRecognized(event.items, event.store, event.date)
             }
         }
     }

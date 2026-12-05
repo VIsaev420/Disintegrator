@@ -133,6 +133,28 @@ class PickImageViewModelTest {
     }
 
     @Test
+    @Tag("TST04-005")
+    @Tag("SPC04-001")
+    fun `recognition event carries store and date metadata`() = runTest {
+        val items = listOf(ReceiptItem("Молоко"))
+        val recognizer = FakeReceiptRecognizer(
+            RecognitionResult.Success(items, store = "Пятёрочка", date = "01.02.26"),
+        )
+        val viewModel = createViewModel(recognizer)
+        viewModel.onImageSelected("content://photos/1")
+
+        viewModel.events.test {
+            viewModel.onRecognizeClicked()
+            advanceUntilIdle()
+
+            assertEquals(
+                PickImageEvent.Recognized(items, store = "Пятёрочка", date = "01.02.26"),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
     @Tag("TST06-005")
     @Tag("SPC06-002")
     fun `receipt is the default source type`() {

@@ -28,6 +28,32 @@ class ReviewViewModelTest {
     }
 
     @Test
+    @Tag("TST04-004")
+    @Tag("SPC04-001")
+    fun `initializes title from receipt metadata`() {
+        val viewModel = createReviewViewModel()
+
+        viewModel.initialize(
+            listOf(ReceiptItem("Молоко")),
+            store = "Пятёрочка",
+            date = "01.02.26",
+        )
+
+        assertEquals("Пятёрочка, 01.02.26", viewModel.uiState.value.title)
+    }
+
+    @Test
+    @Tag("TST04-004")
+    @Tag("SPC04-002")
+    fun `without metadata title falls back to creation date`() {
+        val viewModel = createReviewViewModel()
+
+        viewModel.initialize(listOf(ReceiptItem("Молоко")))
+
+        assertEquals(true, viewModel.uiState.value.title.startsWith("Список покупок от "))
+    }
+
+    @Test
     @Tag("TST01-060")
     @Tag("SPC01-012")
     fun `deleting removes item without confirmation`() {

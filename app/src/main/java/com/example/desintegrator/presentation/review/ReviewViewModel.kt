@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.desintegrator.domain.model.ReceiptItem
 import com.example.desintegrator.domain.model.ShoppingList
+import com.example.desintegrator.domain.model.suggestListTitle
 import com.example.desintegrator.domain.port.EpochClock
 import com.example.desintegrator.domain.usecase.SaveList
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +26,7 @@ data class EditableReceiptItem(
 
 data class ReviewUiState(
     val items: List<EditableReceiptItem> = emptyList(),
+    val title: String = "",
     val isSaving: Boolean = false,
     val error: ReviewError? = null,
 )
@@ -50,8 +52,13 @@ class ReviewViewModel @javax.inject.Inject constructor(
     val events: SharedFlow<ReviewEvent> = _events.asSharedFlow()
     private var nextId = 0L
     private var initialized = false
+    private var titleSuggestion = ""
 
-    fun initialize(items: List<ReceiptItem>) {
+    fun initialize(
+        items: List<ReceiptItem>,
+        store: String? = null,
+        date: String? = null,
+    ) {
         if (initialized) return
         initialized = true
         val editableItems = items.map { item ->
@@ -62,7 +69,12 @@ class ReviewViewModel @javax.inject.Inject constructor(
                 quantity = item.quantity.stripTrailingZeros().toPlainString(),
             )
         }
-        _uiState.value = ReviewUiState(items = editableItems)
+        titleSuggestion = suggestListTitle(store, date, clock.now())
+        _uiState.value = ReviewUiState(items = editableItems, title = titleSuggestion)
+    }
+
+    fun onTitleChanged(value: String) {
+        _uiState.update { it.copy(title = value, error = null) }
     }
 
     fun onNameChanged(id: Long, value: String) = updateItem(id) { it.copy(name = value) }
@@ -94,9 +106,10 @@ class ReviewViewModel @javax.inject.Inject constructor(
         _uiState.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
             try {
+                val title = _uiState.value.title.trim().ifEmpty { titleSuggestion }
                 val id = saveList(
                     ShoppingList(
-                        title = "Список покупок",
+                        title = title,
                         items = items,
                         createdAt = clock.now(),
                     ),

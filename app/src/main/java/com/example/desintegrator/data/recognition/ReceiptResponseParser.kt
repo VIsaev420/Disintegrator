@@ -22,7 +22,11 @@ class ReceiptResponseParser {
                     val receipt = json.decodeFromString<ReceiptResponseDto>(
                         response.substring(objectStart, objectEnd + 1),
                     )
-                    return RecognitionResult.Success(receipt.items.map { it.toDomain() })
+                    return RecognitionResult.Success(
+                        receipt.items.map { it.toDomain() },
+                        store = receipt.store,
+                        date = receipt.date,
+                    )
                 } catch (_: Exception) {
                 }
             }

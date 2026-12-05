@@ -15,7 +15,11 @@ interface ReceiptRecognizer {
 }
 
 sealed interface RecognitionResult {
-    data class Success(val items: List<ReceiptItem>) : RecognitionResult
+    data class Success(
+        val items: List<ReceiptItem>,
+        val store: String? = null,
+        val date: String? = null,
+    ) : RecognitionResult
 
     data class Failure(val error: RecognitionError) : RecognitionResult
 }

@@ -56,6 +56,8 @@ class KimiReceiptRecognizerTest {
             assertEquals(
                 RecognitionResult.Success(
                     listOf(ReceiptItem("Milk", BigDecimal("10.5"), BigDecimal.ONE)),
+                    store = "Shop",
+                    date = "2026-11-06",
                 ),
                 result,
             )
@@ -112,6 +114,8 @@ class KimiReceiptRecognizerTest {
             assertEquals(
                 RecognitionResult.Success(
                     listOf(ReceiptItem("Milk", BigDecimal("10.5"), BigDecimal.ONE)),
+                    store = "Shop",
+                    date = "2026-11-06",
                 ),
                 result,
             )

@@ -23,6 +23,8 @@ class ReceiptResponseParserTest {
                     ReceiptItem("Молоко", BigDecimal("79.90"), BigDecimal.ONE),
                     ReceiptItem("Хлеб", BigDecimal("45.00"), BigDecimal("2")),
                 ),
+                store = "Пятёрочка",
+                date = "2026-10-30",
             ),
             result,
         )
@@ -37,6 +39,8 @@ class ReceiptResponseParserTest {
         assertEquals(
             RecognitionResult.Success(
                 listOf(ReceiptItem("Кефир", BigDecimal("89.50"), BigDecimal.ONE)),
+                store = "Пятёрочка",
+                date = "2026-10-30",
             ),
             result,
         )
@@ -51,6 +55,8 @@ class ReceiptResponseParserTest {
         assertEquals(
             RecognitionResult.Success(
                 listOf(ReceiptItem("Сыр", BigDecimal("249.99"), BigDecimal.ONE)),
+                store = "Пятёрочка",
+                date = "2026-10-30",
             ),
             result,
         )
@@ -65,6 +71,8 @@ class ReceiptResponseParserTest {
         assertEquals(
             RecognitionResult.Success(
                 listOf(ReceiptItem(""), ReceiptItem("")),
+                store = "Пятёрочка",
+                date = "2026-10-30",
             ),
             result,
         )
@@ -94,7 +102,10 @@ class ReceiptResponseParserTest {
     fun `accepts empty items list`() {
         val result = parser.parse(golden("empty.json"))
 
-        assertEquals(RecognitionResult.Success(emptyList()), result)
+        assertEquals(
+            RecognitionResult.Success(emptyList(), store = "Пятёрочка", date = "2026-10-30"),
+            result,
+        )
     }
 
     @Test
@@ -111,6 +122,8 @@ class ReceiptResponseParserTest {
                     ReceiptItem("A", BigDecimal("1299.00"), BigDecimal.ONE),
                     ReceiptItem("B", BigDecimal("79.9"), BigDecimal.ONE),
                 ),
+                store = "Shop",
+                date = "2026-10-30",
             ),
             result,
         )
@@ -125,7 +138,11 @@ class ReceiptResponseParserTest {
         )
 
         assertEquals(
-            RecognitionResult.Success(listOf(ReceiptItem("A"), ReceiptItem("B"))),
+            RecognitionResult.Success(
+                listOf(ReceiptItem("A"), ReceiptItem("B")),
+                store = "Shop",
+                date = "2026-10-30",
+            ),
             result,
         )
     }
@@ -139,7 +156,11 @@ class ReceiptResponseParserTest {
         )
 
         assertEquals(
-            RecognitionResult.Success(listOf(ReceiptItem("Молоко"))),
+            RecognitionResult.Success(
+                listOf(ReceiptItem("Молоко")),
+                store = "Shop",
+                date = "2026-10-30",
+            ),
             result,
         )
     }
@@ -150,7 +171,10 @@ class ReceiptResponseParserTest {
     fun `extracts json when surrounding text contains braces`() {
         val result = parser.parse(golden("wrapped-with-braces.json"))
 
-        assertEquals(RecognitionResult.Success(emptyList()), result)
+        assertEquals(
+            RecognitionResult.Success(emptyList(), store = "Пятёрочка", date = "2026-10-30"),
+            result,
+        )
     }
 
     @Test
@@ -159,7 +183,7 @@ class ReceiptResponseParserTest {
     fun `accepts response without store`() {
         val result = parser.parse("""{"date":"2026-10-30","items":[],"total":0}""")
 
-        assertEquals(RecognitionResult.Success(emptyList()), result)
+        assertEquals(RecognitionResult.Success(emptyList(), date = "2026-10-30"), result)
     }
 
     @Test
@@ -168,7 +192,7 @@ class ReceiptResponseParserTest {
     fun `accepts response without date`() {
         val result = parser.parse("""{"store":"Shop","items":[],"total":0}""")
 
-        assertEquals(RecognitionResult.Success(emptyList()), result)
+        assertEquals(RecognitionResult.Success(emptyList(), store = "Shop"), result)
     }
 
     @Test
@@ -177,7 +201,22 @@ class ReceiptResponseParserTest {
     fun `accepts response without total`() {
         val result = parser.parse("""{"store":"Shop","date":"2026-10-30","items":[]}""")
 
-        assertEquals(RecognitionResult.Success(emptyList()), result)
+        assertEquals(
+            RecognitionResult.Success(emptyList(), store = "Shop", date = "2026-10-30"),
+            result,
+        )
+    }
+
+    @Test
+    @Tag("TST04-002")
+    @Tag("SPC04-001")
+    fun `absent metadata becomes null`() {
+        val result = parser.parse("""{"items":[{"name":"Хлеб","quantity":1}]}""")
+
+        assertEquals(
+            RecognitionResult.Success(listOf(ReceiptItem("Хлеб")), store = null, date = null),
+            result,
+        )
     }
 
     private fun golden(name: String): String =

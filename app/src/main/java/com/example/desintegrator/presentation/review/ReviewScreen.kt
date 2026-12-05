@@ -30,13 +30,15 @@ import com.example.desintegrator.domain.model.ReceiptItem
 @Composable
 fun ReviewRoute(
     recognizedItems: List<ReceiptItem>,
+    recognizedStore: String?,
+    recognizedDate: String?,
     onSaved: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReviewViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     LaunchedEffect(recognizedItems) {
-        viewModel.initialize(recognizedItems)
+        viewModel.initialize(recognizedItems, recognizedStore, recognizedDate)
     }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -53,6 +55,7 @@ fun ReviewRoute(
         onDeleteItem = viewModel::onDeleteItem,
         onAddItem = viewModel::onAddItem,
         onSave = viewModel::onSaveClicked,
+        onTitleChanged = viewModel::onTitleChanged,
         modifier = modifier,
     )
 }
@@ -66,6 +69,7 @@ fun ReviewScreen(
     onDeleteItem: (Long) -> Unit,
     onAddItem: () -> Unit,
     onSave: () -> Unit,
+    onTitleChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -75,6 +79,15 @@ fun ReviewScreen(
     ) {
         item {
             Text("Проверьте список", style = MaterialTheme.typography.headlineMedium)
+        }
+        item {
+            OutlinedTextField(
+                value = state.title,
+                onValueChange = onTitleChanged,
+                label = { Text("Название списка") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         items(state.items, key = EditableReceiptItem::id) { item ->
             Card(modifier = Modifier.fillMaxWidth()) {

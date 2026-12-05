@@ -29,7 +29,11 @@ data class PickImageUiState(
 }
 
 sealed interface PickImageEvent {
-    data class Recognized(val items: List<ReceiptItem>) : PickImageEvent
+    data class Recognized(
+        val items: List<ReceiptItem>,
+        val store: String? = null,
+        val date: String? = null,
+    ) : PickImageEvent
 }
 
 @HiltViewModel
@@ -75,7 +79,9 @@ class PickImageViewModel @javax.inject.Inject constructor(
             when (val result = recognizeReceipt(imageBytes, source)) {
                 is RecognitionResult.Success -> {
                     _uiState.update { it.copy(isLoading = false) }
-                    _events.emit(PickImageEvent.Recognized(result.items))
+                    _events.emit(
+                        PickImageEvent.Recognized(result.items, result.store, result.date),
+                    )
                 }
 
                 is RecognitionResult.Failure -> {

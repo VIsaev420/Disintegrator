@@ -39,12 +39,13 @@ fun ReceiptApp() {
             }
             composable("pick-image") {
                 PickImageRoute(
-                    onRecognized = { items ->
+                    onRecognized = { items, store, date ->
                         navController.navigate("review")
-                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                            "recognized_items",
-                            items.toSavedState(),
-                        )
+                        navController.currentBackStackEntry?.savedStateHandle?.apply {
+                            set("recognized_items", items.toSavedState())
+                            set("recognized_store", store.orEmpty())
+                            set("recognized_date", date.orEmpty())
+                        }
                     },
                 )
             }
@@ -53,8 +54,16 @@ fun ReceiptApp() {
                     .get<ArrayList<String>>("recognized_items")
                     ?.toReceiptItems()
                     .orEmpty()
+                val recognizedStore = backStackEntry.savedStateHandle
+                    .get<String>("recognized_store")
+                    ?.takeIf(String::isNotBlank)
+                val recognizedDate = backStackEntry.savedStateHandle
+                    .get<String>("recognized_date")
+                    ?.takeIf(String::isNotBlank)
                 ReviewRoute(
                     recognizedItems = recognizedItems,
+                    recognizedStore = recognizedStore,
+                    recognizedDate = recognizedDate,
                     onSaved = {
                         navController.navigate("history") {
                             popUpTo("history")

@@ -3,6 +3,7 @@ package com.example.desintegrator.presentation.review
 import app.cash.turbine.test
 import com.example.desintegrator.domain.model.ReceiptItem
 import com.example.desintegrator.domain.model.ShoppingList
+import com.example.desintegrator.domain.model.suggestListTitle
 import com.example.desintegrator.domain.port.ListRepository
 import com.example.desintegrator.domain.usecase.SaveList
 import com.example.desintegrator.test.MainDispatcherRule
@@ -42,7 +43,7 @@ class ReviewSaveViewModelTest {
         assertEquals(
             listOf(
                 ShoppingList(
-                    title = "Список покупок",
+                    title = suggestListTitle(null, null, 123L),
                     items = listOf(ReceiptItem("Кефир", BigDecimal("12.30"), BigDecimal("2"))),
                     createdAt = 123L,
                 ),
@@ -50,6 +51,50 @@ class ReviewSaveViewModelTest {
             repository.savedLists,
         )
         assertFalse(viewModel.uiState.value.isSaving)
+    }
+
+    @Test
+    @Tag("TST04-006")
+    @Tag("SPC04-003")
+    fun `manually edited title wins on save`() = runTest {
+        val repository = FakeListRepository()
+        val viewModel = ReviewViewModel(SaveList(repository), clock = { 123L })
+        viewModel.initialize(
+            listOf(ReceiptItem("Молоко")),
+            store = "Пятёрочка",
+            date = "01.02.26",
+        )
+        viewModel.onTitleChanged("Мой чек")
+
+        viewModel.events.test {
+            viewModel.onSaveClicked()
+            advanceUntilIdle()
+            awaitItem()
+        }
+
+        assertEquals("Мой чек", repository.savedLists.single().title)
+    }
+
+    @Test
+    @Tag("TST04-007")
+    @Tag("SPC04-003")
+    fun `empty title falls back to suggestion on save`() = runTest {
+        val repository = FakeListRepository()
+        val viewModel = ReviewViewModel(SaveList(repository), clock = { 123L })
+        viewModel.initialize(
+            listOf(ReceiptItem("Молоко")),
+            store = "Пятёрочка",
+            date = "01.02.26",
+        )
+        viewModel.onTitleChanged("   ")
+
+        viewModel.events.test {
+            viewModel.onSaveClicked()
+            advanceUntilIdle()
+            awaitItem()
+        }
+
+        assertEquals("Пятёрочка, 01.02.26", repository.savedLists.single().title)
     }
 
     @Test

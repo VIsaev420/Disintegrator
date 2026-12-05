@@ -4,11 +4,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import com.example.desintegrator.domain.model.ReceiptItem
 import org.junit.Assert.assertEquals
@@ -53,6 +56,7 @@ class ReviewScreenTest {
         viewModel.initialize(listOf(ReceiptItem("Молоко")))
         setReviewContent(viewModel)
 
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Добавить позицию"))
         composeRule.onNodeWithText("Добавить позицию").performClick()
 
         composeRule.onAllNodesWithText("Название").assertCountEquals(2)
@@ -86,6 +90,25 @@ class ReviewScreenTest {
         composeRule.onNodeWithText("Добавьте хотя бы одну позицию").assertIsDisplayed()
     }
 
+    @Test
+    @Tag("TST04-008")
+    @Tag("SPC04-001")
+    @Tag("SPC04-003")
+    fun `title field shows suggestion and reports edits`() {
+        val viewModel = createReviewViewModel()
+        viewModel.initialize(
+            listOf(ReceiptItem("Молоко")),
+            store = "Пятёрочка",
+            date = "01.02.26",
+        )
+        setReviewContent(viewModel)
+
+        composeRule.onNodeWithText("Пятёрочка, 01.02.26").assertIsDisplayed()
+        composeRule.onNodeWithText("Пятёрочка, 01.02.26").performTextReplacement("Мой чек")
+
+        assertEquals("Мой чек", viewModel.uiState.value.title)
+    }
+
     private fun setReviewContent(viewModel: ReviewViewModel) {
         composeRule.setContent {
             val state by viewModel.uiState.collectAsState()
@@ -97,6 +120,7 @@ class ReviewScreenTest {
                 onDeleteItem = viewModel::onDeleteItem,
                 onAddItem = viewModel::onAddItem,
                 onSave = viewModel::onSaveClicked,
+                onTitleChanged = viewModel::onTitleChanged,
             )
         }
     }
