@@ -8,6 +8,7 @@ import com.example.desintegrator.data.recognition.AndroidReceiptImageReader
 import com.example.desintegrator.data.recognition.KimiApiService
 import com.example.desintegrator.BuildConfig
 import com.example.desintegrator.data.recognition.ApiKeySource
+import com.example.desintegrator.data.recognition.HttpClientFactory
 import com.example.desintegrator.data.recognition.KimiReceiptRecognizer
 import com.example.desintegrator.data.recognition.KimiRequestFactory
 import com.example.desintegrator.data.recognition.LocalApiKeyProvider
@@ -28,6 +29,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import javax.inject.Singleton
@@ -66,8 +68,13 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideKimiApiService(json: Json): KimiApiService = Retrofit.Builder()
+    fun provideOkHttpClient(): OkHttpClient = HttpClientFactory().create()
+
+    @Provides
+    @Singleton
+    fun provideKimiApiService(json: Json, client: OkHttpClient): KimiApiService = Retrofit.Builder()
         .baseUrl("https://api.kimi.com/coding/v1/")
+        .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(KimiApiService::class.java)

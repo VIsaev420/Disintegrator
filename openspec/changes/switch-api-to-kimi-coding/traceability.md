@@ -36,3 +36,4 @@
 | TST02-007 | ApiKeySourceTest.prefers build config key over file key | TSK02-005 | SPC02-004 |
 | TST02-008 | ApiKeySourceTest.falls back to file key when build config is blank | TSK02-005 | SPC02-004 |
 | TST02-009 | ApiKeySourceTest.returns blank when neither source has a key | TSK02-005 | SPC02-004 |
+| TST02-010 | HttpClientFactoryTest.configures timeouts for long llm requests | TSK02-003 | SPC01-009 |
