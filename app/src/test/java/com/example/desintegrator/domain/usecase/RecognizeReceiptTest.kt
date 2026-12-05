@@ -4,6 +4,7 @@ import com.example.desintegrator.domain.model.ReceiptItem
 import com.example.desintegrator.domain.port.ReceiptRecognizer
 import com.example.desintegrator.domain.port.RecognitionError
 import com.example.desintegrator.domain.port.RecognitionResult
+import com.example.desintegrator.domain.port.RecognitionSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -51,6 +52,23 @@ class RecognizeReceiptTest {
 
         assertEquals(RecognitionResult.Failure(RecognitionError.InvalidResponse), result)
     }
+
+    @Test
+    @Tag("TST06-003")
+    @Tag("SPC06-002")
+    fun `passes source type to recognizer`() = runTest {
+        val listRecognizer = FakeReceiptRecognizer(RecognitionResult.Success(emptyList()))
+        val recognizeReceipt = RecognizeReceipt(listRecognizer)
+
+        recognizeReceipt(byteArrayOf(1), RecognitionSource.LIST)
+
+        assertEquals(RecognitionSource.LIST, listRecognizer.receivedSource)
+
+        val defaultRecognizer = FakeReceiptRecognizer(RecognitionResult.Success(emptyList()))
+        RecognizeReceipt(defaultRecognizer)(byteArrayOf(1))
+
+        assertEquals(RecognitionSource.RECEIPT, defaultRecognizer.receivedSource)
+    }
 }
 
 private class FakeReceiptRecognizer(
@@ -58,9 +76,15 @@ private class FakeReceiptRecognizer(
 ) : ReceiptRecognizer {
     var receivedImageBytes: ByteArray? = null
         private set
+    var receivedSource: RecognitionSource? = null
+        private set
 
-    override suspend fun recognize(imageBytes: ByteArray): RecognitionResult {
+    override suspend fun recognize(
+        imageBytes: ByteArray,
+        source: RecognitionSource,
+    ): RecognitionResult {
         receivedImageBytes = imageBytes
+        receivedSource = source
         return result
     }
 }

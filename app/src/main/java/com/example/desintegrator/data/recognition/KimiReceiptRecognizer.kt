@@ -3,6 +3,7 @@ package com.example.desintegrator.data.recognition
 import com.example.desintegrator.domain.port.ReceiptRecognizer
 import com.example.desintegrator.domain.port.RecognitionError
 import com.example.desintegrator.domain.port.RecognitionResult
+import com.example.desintegrator.domain.port.RecognitionSource
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.EOFException
@@ -17,7 +18,10 @@ class KimiReceiptRecognizer(
     private val networkConnectivity: NetworkConnectivity,
     private val apiKey: String,
 ) : ReceiptRecognizer {
-    override suspend fun recognize(imageBytes: ByteArray): RecognitionResult {
+    override suspend fun recognize(
+        imageBytes: ByteArray,
+        source: RecognitionSource,
+    ): RecognitionResult {
         if (apiKey.isBlank()) {
             return RecognitionResult.Failure(RecognitionError.MissingApiKey)
         }
@@ -28,7 +32,7 @@ class KimiReceiptRecognizer(
             val response = api.recognize(
                 authorization = "Bearer $apiKey",
                 anthropicVersion = ANTHROPIC_VERSION,
-                request = requestFactory.create(imageCompressor.compressToBase64(imageBytes)),
+                request = requestFactory.create(imageCompressor.compressToBase64(imageBytes), source),
             )
             val content = response.content
                 .filter { it.type == "text" }

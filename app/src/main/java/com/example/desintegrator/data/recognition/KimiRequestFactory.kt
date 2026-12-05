@@ -1,5 +1,6 @@
 package com.example.desintegrator.data.recognition
 
+import com.example.desintegrator.domain.port.RecognitionSource
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -7,10 +8,13 @@ class KimiRequestFactory(
     private val model: String,
     private val maxTokens: Int = 8192,
 ) {
-    fun create(imageBase64: String): KimiRequest = KimiRequest(
+    fun create(
+        imageBase64: String,
+        source: RecognitionSource = RecognitionSource.RECEIPT,
+    ): KimiRequest = KimiRequest(
         model = model,
         maxTokens = maxTokens,
-        system = RECEIPT_PROMPT,
+        system = promptFor(source),
         messages = listOf(
             KimiMessage(
                 role = "user",
@@ -28,10 +32,21 @@ class KimiRequestFactory(
         ),
     )
 
+    private fun promptFor(source: RecognitionSource): String = when (source) {
+        RecognitionSource.RECEIPT -> RECEIPT_PROMPT
+        RecognitionSource.LIST -> LIST_PROMPT
+    }
+
     private companion object {
         const val RECEIPT_PROMPT = """
             Извлеки данные из фотографии кассового чека. Верни только JSON-объект со схемой:
             {"store": string|null, "date": string|null, "items": [{"name": string|null, "price": number|string|null, "quantity": number|string|null}], "total": number|string|null}.
+            Не пропускай позиции с нераспознанными полями: используй null. Не добавляй пояснений и markdown.
+        """
+
+        const val LIST_PROMPT = """
+            Распознай позиции на фотографии рукописного или печатного список покупок. Верни только JSON-объект со схемой:
+            {"items": [{"name": string|null, "quantity": number|string|null}]}.
             Не пропускай позиции с нераспознанными полями: используй null. Не добавляй пояснений и markdown.
         """
     }

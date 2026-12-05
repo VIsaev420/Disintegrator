@@ -65,22 +65,26 @@ class ReceiptResponseParser {
             ?.content
             ?.replace(Regex("[\\s\\p{Z}\\p{Sc}]"), "")
             ?.replace(',', '.')
-            ?.let(::BigDecimal),
+            ?.let(::parseDecimalOrNull),
         quantity = quantity
             ?.takeUnless { it is JsonNull }
             ?.jsonPrimitive
             ?.content
-            ?.let(::BigDecimal)
+            ?.replace(',', '.')
+            ?.let(::parseDecimalOrNull)
             ?: BigDecimal.ONE,
     )
+
+    private fun parseDecimalOrNull(value: String): BigDecimal? =
+        runCatching { BigDecimal(value) }.getOrNull()
 }
 
 @Serializable
 private data class ReceiptResponseDto(
-    val store: String?,
-    val date: String?,
+    val store: String? = null,
+    val date: String? = null,
     val items: List<ReceiptItemDto>,
-    val total: JsonElement?,
+    val total: JsonElement? = null,
 )
 
 @Serializable

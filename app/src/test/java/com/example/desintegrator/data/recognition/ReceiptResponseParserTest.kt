@@ -155,29 +155,29 @@ class ReceiptResponseParserTest {
 
     @Test
     @Tag("TST01-026")
-    @Tag("SPC01-006")
-    fun `rejects response without store`() {
+    @Tag("SPC04-001")
+    fun `accepts response without store`() {
         val result = parser.parse("""{"date":"2026-10-30","items":[],"total":0}""")
 
-        assertEquals(RecognitionResult.Failure(RecognitionError.InvalidResponse), result)
+        assertEquals(RecognitionResult.Success(emptyList()), result)
     }
 
     @Test
     @Tag("TST01-027")
-    @Tag("SPC01-006")
-    fun `rejects response without date`() {
+    @Tag("SPC04-001")
+    fun `accepts response without date`() {
         val result = parser.parse("""{"store":"Shop","items":[],"total":0}""")
 
-        assertEquals(RecognitionResult.Failure(RecognitionError.InvalidResponse), result)
+        assertEquals(RecognitionResult.Success(emptyList()), result)
     }
 
     @Test
     @Tag("TST01-028")
-    @Tag("SPC01-006")
-    fun `rejects response without total`() {
+    @Tag("SPC04-001")
+    fun `accepts response without total`() {
         val result = parser.parse("""{"store":"Shop","date":"2026-10-30","items":[]}""")
 
-        assertEquals(RecognitionResult.Failure(RecognitionError.InvalidResponse), result)
+        assertEquals(RecognitionResult.Success(emptyList()), result)
     }
 
     private fun golden(name: String): String =

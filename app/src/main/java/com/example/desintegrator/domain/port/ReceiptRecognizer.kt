@@ -2,8 +2,16 @@ package com.example.desintegrator.domain.port
 
 import com.example.desintegrator.domain.model.ReceiptItem
 
+enum class RecognitionSource {
+    RECEIPT,
+    LIST,
+}
+
 interface ReceiptRecognizer {
-    suspend fun recognize(imageBytes: ByteArray): RecognitionResult
+    suspend fun recognize(
+        imageBytes: ByteArray,
+        source: RecognitionSource = RecognitionSource.RECEIPT,
+    ): RecognitionResult
 }
 
 sealed interface RecognitionResult {

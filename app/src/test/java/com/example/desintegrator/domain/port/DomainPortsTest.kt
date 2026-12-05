@@ -18,7 +18,10 @@ class DomainPortsTest {
         val items = listOf(ReceiptItem(name = "Хлеб"))
         val error = RecognitionError.NoNetwork
         val recognizer = object : ReceiptRecognizer {
-            override suspend fun recognize(imageBytes: ByteArray): RecognitionResult =
+            override suspend fun recognize(
+                imageBytes: ByteArray,
+                source: RecognitionSource,
+            ): RecognitionResult =
                 if (imageBytes.isNotEmpty()) {
                     RecognitionResult.Success(items)
                 } else {

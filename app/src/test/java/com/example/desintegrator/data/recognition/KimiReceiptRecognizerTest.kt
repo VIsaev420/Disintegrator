@@ -3,6 +3,7 @@ package com.example.desintegrator.data.recognition
 import com.example.desintegrator.domain.model.ReceiptItem
 import com.example.desintegrator.domain.port.RecognitionError
 import com.example.desintegrator.domain.port.RecognitionResult
+import com.example.desintegrator.domain.port.RecognitionSource
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -10,6 +11,8 @@ import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.jupiter.api.Tag
 import retrofit2.Retrofit
@@ -18,6 +21,9 @@ import java.math.BigDecimal
 import java.util.concurrent.TimeUnit
 
 private val testJson = Json { ignoreUnknownKeys = true }
+
+private const val LIST_JSON =
+    "{\\\"items\\\":[{\\\"name\\\":\\\"Молоко\\\",\\\"quantity\\\":2}]}"
 
 private const val RECEIPT_JSON =
     "{\\\"store\\\":\\\"Shop\\\",\\\"date\\\":\\\"2026-11-06\\\",\\\"items\\\":[{\\\"name\\\":\\\"Milk\\\",\\\"price\\\":10.5,\\\"quantity\\\":1}],\\\"total\\\":10.5}"
@@ -57,6 +63,32 @@ class KimiReceiptRecognizerTest {
             assertEquals("/v1/messages", request.path)
             assertEquals("Bearer test-key", request.getHeader("Authorization"))
             assertEquals("2023-06-01", request.getHeader("anthropic-version"))
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test
+    @Tag("TST06-004")
+    @Tag("SPC06-001")
+    @Tag("SPC06-002")
+    fun `list source type produces list prompt in request`() = runTest {
+        val server = MockWebServer()
+        server.enqueue(MockResponse().setBody(successBody(LIST_JSON)))
+        server.start()
+
+        try {
+            val result = recognizer(server).recognize(byteArrayOf(1), RecognitionSource.LIST)
+
+            assertEquals(
+                RecognitionResult.Success(
+                    listOf(ReceiptItem("Молоко", null, java.math.BigDecimal("2"))),
+                ),
+                result,
+            )
+            val body = server.takeRequest().body.readUtf8()
+            assertTrue(body.contains("список покупок"))
+            assertFalse(body.contains("кассового чека"))
         } finally {
             server.shutdown()
         }

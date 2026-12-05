@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.desintegrator.domain.port.RecognitionSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -64,6 +67,7 @@ fun PickImageRoute(
         onPickImage = launchPicker,
         onRecognize = viewModel::onRecognizeClicked,
         onRetry = viewModel::onRetryClicked,
+        onSourceType = viewModel::onSourceTypeSelected,
         modifier = modifier,
     )
 }
@@ -75,6 +79,7 @@ fun PickImageScreen(
     onPickImage: () -> Unit,
     onRecognize: () -> Unit,
     onRetry: () -> Unit,
+    onSourceType: (RecognitionSource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -85,6 +90,20 @@ fun PickImageScreen(
     ) {
         Text("Новый список", style = MaterialTheme.typography.headlineMedium)
         Text("Фото будет отправлено в Kimi для распознавания")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = state.sourceType == RecognitionSource.RECEIPT,
+                onClick = { onSourceType(RecognitionSource.RECEIPT) },
+                label = { Text("Чек") },
+                enabled = !state.isLoading,
+            )
+            FilterChip(
+                selected = state.sourceType == RecognitionSource.LIST,
+                onClick = { onSourceType(RecognitionSource.LIST) },
+                label = { Text("Рукописный список") },
+                enabled = !state.isLoading,
+            )
+        }
         Button(onClick = onPickImage, enabled = !state.isLoading) {
             Text("Выбрать фото")
         }

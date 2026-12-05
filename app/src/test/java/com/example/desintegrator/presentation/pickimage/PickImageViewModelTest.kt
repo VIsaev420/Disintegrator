@@ -6,6 +6,7 @@ import com.example.desintegrator.domain.port.ReceiptImageReader
 import com.example.desintegrator.domain.port.ReceiptRecognizer
 import com.example.desintegrator.domain.port.RecognitionError
 import com.example.desintegrator.domain.port.RecognitionResult
+import com.example.desintegrator.domain.port.RecognitionSource
 import com.example.desintegrator.domain.usecase.RecognizeReceipt
 import com.example.desintegrator.test.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
@@ -131,6 +132,30 @@ class PickImageViewModelTest {
         assertTrue(viewModel.uiState.value.isRecognizeEnabled)
     }
 
+    @Test
+    @Tag("TST06-005")
+    @Tag("SPC06-002")
+    fun `receipt is the default source type`() {
+        val viewModel = createViewModel()
+
+        assertEquals(RecognitionSource.RECEIPT, viewModel.uiState.value.sourceType)
+    }
+
+    @Test
+    @Tag("TST06-006")
+    @Tag("SPC06-002")
+    fun `selected source type is passed to recognition`() = runTest {
+        val recognizer = FakeReceiptRecognizer(RecognitionResult.Success(emptyList()))
+        val viewModel = createViewModel(recognizer)
+        viewModel.onImageSelected("content://photos/1")
+
+        viewModel.onSourceTypeSelected(RecognitionSource.LIST)
+        viewModel.onRecognizeClicked()
+        advanceUntilIdle()
+
+        assertEquals(RecognitionSource.LIST, recognizer.lastSource)
+    }
+
     private fun createViewModel(
         recognizer: ReceiptRecognizer = FakeReceiptRecognizer(RecognitionResult.Success(emptyList())),
         imageReader: ReceiptImageReader = FakeReceiptImageReader(),
@@ -143,7 +168,16 @@ class PickImageViewModelTest {
 private class FakeReceiptRecognizer(
     private val result: RecognitionResult,
 ) : ReceiptRecognizer {
-    override suspend fun recognize(imageBytes: ByteArray): RecognitionResult = result
+    var lastSource: RecognitionSource? = null
+        private set
+
+    override suspend fun recognize(
+        imageBytes: ByteArray,
+        source: RecognitionSource,
+    ): RecognitionResult {
+        lastSource = source
+        return result
+    }
 }
 
 private class BlockingReceiptRecognizer(
@@ -152,7 +186,10 @@ private class BlockingReceiptRecognizer(
     var calls = 0
         private set
 
-    override suspend fun recognize(imageBytes: ByteArray): RecognitionResult {
+    override suspend fun recognize(
+        imageBytes: ByteArray,
+        source: RecognitionSource,
+    ): RecognitionResult {
         calls++
         return result.await()
     }
@@ -163,7 +200,10 @@ private class QueueReceiptRecognizer(
 ) : ReceiptRecognizer {
     private var nextResult = 0
 
-    override suspend fun recognize(imageBytes: ByteArray): RecognitionResult = results[nextResult++]
+    override suspend fun recognize(
+        imageBytes: ByteArray,
+        source: RecognitionSource,
+    ): RecognitionResult = results[nextResult++]
 }
 
 private class FailingReceiptImageReader : ReceiptImageReader {

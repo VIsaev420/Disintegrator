@@ -35,6 +35,7 @@ class PickImageScreenTest {
                 onPickImage = {},
                 onRecognize = {},
                 onRetry = {},
+                onSourceType = {},
             )
         }
 
@@ -58,6 +59,7 @@ class PickImageScreenTest {
                 onPickImage = {},
                 onRecognize = {},
                 onRetry = { retries++ },
+                onSourceType = {},
             )
         }
 
@@ -80,10 +82,33 @@ class PickImageScreenTest {
                 onPickImage = {},
                 onRecognize = {},
                 onRetry = {},
+                onSourceType = {},
             )
         }
 
         composeRule.onNodeWithText("Распознаём чек…").assertIsDisplayed()
         composeRule.onNodeWithText("Распознать").assertIsNotEnabled()
+    }
+
+    @Test
+    @Tag("TST06-011")
+    @Tag("SPC06-002")
+    fun `source type chips report selection`() {
+        var selected: com.example.desintegrator.domain.port.RecognitionSource? = null
+        composeRule.setContent {
+            PickImageScreen(
+                state = PickImageUiState(),
+                previewBitmap = null,
+                onPickImage = {},
+                onRecognize = {},
+                onRetry = {},
+                onSourceType = { selected = it },
+            )
+        }
+
+        composeRule.onNodeWithText("Чек").assertIsDisplayed()
+        composeRule.onNodeWithText("Рукописный список").performClick()
+
+        assertEquals(com.example.desintegrator.domain.port.RecognitionSource.LIST, selected)
     }
 }

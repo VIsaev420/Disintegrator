@@ -6,6 +6,7 @@ import com.example.desintegrator.domain.model.ReceiptItem
 import com.example.desintegrator.domain.port.ReceiptImageReader
 import com.example.desintegrator.domain.port.RecognitionError
 import com.example.desintegrator.domain.port.RecognitionResult
+import com.example.desintegrator.domain.port.RecognitionSource
 import com.example.desintegrator.domain.usecase.RecognizeReceipt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,6 +22,7 @@ data class PickImageUiState(
     val selectedImageUri: String? = null,
     val isLoading: Boolean = false,
     val error: RecognitionError? = null,
+    val sourceType: RecognitionSource = RecognitionSource.RECEIPT,
 ) {
     val isRecognizeEnabled: Boolean
         get() = selectedImageUri != null && !isLoading
@@ -45,9 +47,14 @@ class PickImageViewModel @javax.inject.Inject constructor(
         _uiState.update { it.copy(selectedImageUri = uri, error = null) }
     }
 
+    fun onSourceTypeSelected(source: RecognitionSource) {
+        _uiState.update { it.copy(sourceType = source) }
+    }
+
     fun onRecognizeClicked() {
         if (!_uiState.value.isRecognizeEnabled) return
         val uri = _uiState.value.selectedImageUri ?: return
+        val source = _uiState.value.sourceType
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             val imageBytes = try {
@@ -65,7 +72,7 @@ class PickImageViewModel @javax.inject.Inject constructor(
                 _uiState.update { it.copy(isLoading = false, error = RecognitionError.ImageRead) }
                 return@launch
             }
-            when (val result = recognizeReceipt(imageBytes)) {
+            when (val result = recognizeReceipt(imageBytes, source)) {
                 is RecognitionResult.Success -> {
                     _uiState.update { it.copy(isLoading = false) }
                     _events.emit(PickImageEvent.Recognized(result.items))
