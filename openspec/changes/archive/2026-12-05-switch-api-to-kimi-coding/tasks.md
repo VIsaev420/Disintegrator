@@ -13,4 +13,4 @@
 ## 3. Подключение ключа
 - [x] TSK02-005 Тест провайдера ключа: BuildConfig приоритетнее файла, отсутствие ключа → типизированная ошибка → реализация (BuildConfig-поле из local.properties, buildConfig=true)
 - [x] TSK02-006 openspec validate switch-api-to-kimi-coding --strict, полный прогон ./gradlew test, обновление config.yaml/project.md/AGENTS.md/docs
-- [ ] TSK02-007 Архивация change. Заблокировано: delta содержит MODIFIED requirements по receipt-recognition, а основная спека появится только при архивации add-receipt-scanning (TSK01-023). Порядок: архивировать change 01, затем change 02
+- [x] TSK02-007 Архивация change. Порядок соблюдён: сначала архивирован add-receipt-scanning (основная спека создана), затем этот change
